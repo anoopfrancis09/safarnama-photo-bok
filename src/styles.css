@@ -1935,3 +1935,33 @@ body.modal-open {
     padding: 12px;
   }
 }
+
+/* PDF preview export */
+.preview-action-row,
+.final-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.preview-action-row .primary-button,
+.preview-action-row .secondary-button,
+.final-action-group .primary-button,
+.final-action-group .secondary-button {
+  min-width: 180px;
+}
+
+@media (max-width: 640px) {
+  .preview-action-row,
+  .final-action-group {
+    display: grid;
+  }
+
+  .preview-action-row .primary-button,
+  .preview-action-row .secondary-button,
+  .final-action-group .primary-button,
+  .final-action-group .secondary-button {
+    width: 100%;
+  }
+}

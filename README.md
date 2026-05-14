@@ -14,6 +14,7 @@ React + Vite starter for a headless Shopify photo album ordering flow.
 - Bottom rail with page thumbnails and uploaded image thumbnails
 - Add images to any page, move/resize them, and add editable text
 - Preview album before cart in a modal with realistic react-pageflip leaf turning
+- Download a frontend-generated PDF preview of the finished album design
 - Add designed album to Shopify cart with custom line attributes
 - Cart page with quantity update, item removal and Shopify checkout redirect
 - Checkout uses Shopify's returned `cart.checkoutUrl`
@@ -117,6 +118,7 @@ If checkout asks for a store password:
 
 ```text
 src/lib/shopify.ts                    Shopify GraphQL queries and mutations
+src/lib/pdfExport.ts                  Frontend jsPDF album preview generator
 src/context/CartContext.tsx           Cart state and Shopify cart ID persistence
 src/pages/HomePage.tsx                Product listing page
 src/pages/AlbumBuilderPage.tsx        Guided album design flow
@@ -150,7 +152,8 @@ The dependency is included in `package.json`:
 
 ```json
 "fabric": "^7.3.1",
-"react-pageflip": "^2.0.3"
+"react-pageflip": "^2.0.3",
+"jspdf": "^4.2.1"
 ```
 
 
@@ -179,6 +182,29 @@ JPEG preview - for the page-flip modal preview
 
 For production, store the Fabric JSON and exported print image/PDF in backend storage, then attach only the `designId` to Shopify cart line attributes.
 
+
+
+## PDF preview export
+
+The `Preview` step now has a **Download PDF preview** action. This generates a browser-side PDF using `jsPDF` so you can quickly review how the front cover, edited Fabric.js pages, and back cover look as a single document.
+
+```text
+Preview step
+  ↓
+Download PDF preview
+  ↓
+Browser generates front cover + pages + back cover
+  ↓
+PDF downloads to the user's device
+```
+
+This is intended for preview/testing. For production print workflows, generate a high-resolution print-ready PDF on the backend so you can control DPI, bleed, margins, crop marks, colour handling, and file size more reliably.
+
+The dependency is included in `package.json`:
+
+```json
+"jspdf": "^4.2.1"
+```
 
 ## Storage note
 

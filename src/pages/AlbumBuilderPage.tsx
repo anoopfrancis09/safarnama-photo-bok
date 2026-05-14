@@ -5,6 +5,7 @@ import { FabricPageEditor } from '../components/FabricPageEditor';
 import { useCart } from '../context/CartContext';
 import { formatMoney } from '../lib/format';
 import { saveAlbumDesign } from '../lib/designStorage';
+import { downloadAlbumDesignPdf } from '../lib/pdfExport';
 import { getProductByHandle } from '../lib/shopify';
 import type { AlbumDesign, AlbumImage, AlbumPageDesign } from '../types/album';
 import type { CartAttribute, Product, ProductVariant } from '../types/shopify';
@@ -182,6 +183,7 @@ export function AlbumBuilderPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isPreparingPreview, setIsPreparingPreview] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [currentBookPage, setCurrentBookPage] = useState(0);
 
   useEffect(() => {
@@ -380,6 +382,29 @@ export function AlbumBuilderPage() {
 
   function flipToPage(pageNumber: number) {
     pageFlipRef.current?.pageFlip()?.flip(pageNumber);
+  }
+
+  async function handleDownloadPdf() {
+    if (!product) return;
+
+    try {
+      setIsGeneratingPdf(true);
+      setMessage(null);
+      await downloadAlbumDesignPdf({
+        productTitle: product.title,
+        albumOption,
+        coverTitle,
+        coverSubtitle,
+        coverStyle,
+        coverImage,
+        pageDesigns,
+      });
+    } catch (error) {
+      console.error(error);
+      setMessage(error instanceof Error ? error.message : 'Unable to generate the PDF preview.');
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   }
 
   async function handleAddToCart() {
@@ -713,9 +738,14 @@ export function AlbumBuilderPage() {
                     Each Fabric.js page is saved as a preview image and rendered as a separate page leaf in the flipbook.
                   </p>
                 </div>
-                <button type="button" className="primary-button" onClick={openPreview} disabled={isPreparingPreview}>
-                  {isPreparingPreview ? 'Preparing preview...' : 'Open page-flip preview'}
-                </button>
+                <div className="preview-action-row">
+                  <button type="button" className="primary-button" onClick={openPreview} disabled={isPreparingPreview}>
+                    {isPreparingPreview ? 'Preparing preview...' : 'Open page-flip preview'}
+                  </button>
+                  <button type="button" className="secondary-button" onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
+                    {isGeneratingPdf ? 'Generating PDF...' : 'Download PDF preview'}
+                  </button>
+                </div>
               </div>
 
               <div className="preview-summary">
@@ -756,9 +786,14 @@ export function AlbumBuilderPage() {
               Continue
             </button>
           ) : (
-            <button type="button" className="primary-button" onClick={handleAddToCart} disabled={isCartLoading || !canContinue}>
-              {isCartLoading ? 'Adding...' : 'Add album to cart'}
-            </button>
+            <div className="final-action-group">
+              <button type="button" className="secondary-button" onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
+                {isGeneratingPdf ? 'Generating PDF...' : 'Download PDF'}
+              </button>
+              <button type="button" className="primary-button" onClick={handleAddToCart} disabled={isCartLoading || !canContinue}>
+                {isCartLoading ? 'Adding...' : 'Add album to cart'}
+              </button>
+            </div>
           )}
         </div>
       </section>
