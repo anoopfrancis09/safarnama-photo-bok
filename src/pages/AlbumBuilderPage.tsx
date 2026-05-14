@@ -4,11 +4,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FabricPageEditor } from '../components/FabricPageEditor';
 import { useCart } from '../context/CartContext';
 import { formatMoney } from '../lib/format';
+import { saveAlbumDesign } from '../lib/designStorage';
 import { getProductByHandle } from '../lib/shopify';
 import type { AlbumDesign, AlbumImage, AlbumPageDesign } from '../types/album';
 import type { CartAttribute, Product, ProductVariant } from '../types/shopify';
 
-const DESIGN_STORAGE_KEY = 'safarnama_album_designs';
 const STEPS = ['Album', 'Images', 'Cover', 'Pages', 'Preview'];
 
 type FlipPage = {
@@ -128,17 +128,6 @@ function readFileAsDataUrl(file: File): Promise<AlbumImage> {
     reader.onerror = () => reject(new Error(`Unable to read ${file.name}`));
     reader.readAsDataURL(file);
   });
-}
-
-function saveDesignLocally(design: AlbumDesign) {
-  const existing = JSON.parse(localStorage.getItem(DESIGN_STORAGE_KEY) || '{}') as Record<string, AlbumDesign>;
-  localStorage.setItem(
-    DESIGN_STORAGE_KEY,
-    JSON.stringify({
-      ...existing,
-      [design.designId]: design,
-    })
-  );
 }
 
 function getImage(images: AlbumImage[], imageId: string) {
@@ -416,7 +405,7 @@ export function AlbumBuilderPage() {
         createdAt: new Date().toISOString(),
       };
 
-      saveDesignLocally(design);
+      await saveAlbumDesign(design);
 
       const cartAttributes: CartAttribute[] = [
         { key: 'designId', value: designId },
@@ -550,8 +539,8 @@ export function AlbumBuilderPage() {
           <div>
             <h2>Upload or select images</h2>
             <p className="muted-text">
-              This MVP stores image previews in browser localStorage. For production, upload originals to Vercel Blob,
-              S3/R2 or Cloudinary before checkout and store only URLs against the design ID.
+              This MVP keeps uploaded images in memory while editing and saves the final design in IndexedDB before checkout.
+              For production, upload originals to Vercel Blob, S3/R2 or Cloudinary and store only URLs against the design ID.
             </p>
 
             <label className="upload-dropzone">

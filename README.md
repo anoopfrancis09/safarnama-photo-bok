@@ -22,7 +22,7 @@ React + Vite starter for a headless Shopify photo album ordering flow.
 ## Important MVP note
 
 This version is intentionally frontend-only so you can test the flow quickly.
-Uploaded image previews and album design JSON are stored in browser `localStorage` under:
+Uploaded image previews and album design JSON are stored in browser IndexedDB under:
 
 ```text
 safarnama_album_designs
@@ -178,3 +178,8 @@ JPEG preview - for the page-flip modal preview
 ```
 
 For production, store the Fabric JSON and exported print image/PDF in backend storage, then attach only the `designId` to Shopify cart line attributes.
+
+
+## Storage note
+
+Large uploaded image data and Fabric.js page previews should not be saved in `localStorage`, because browsers usually allow only a small quota there. This project now saves completed album designs in IndexedDB before adding to cart, which is more suitable for larger client-side drafts. For production, upload originals and final print files to backend/cloud storage and save only the `designId` in Shopify cart line attributes.
